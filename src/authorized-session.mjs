@@ -10,6 +10,7 @@ import {
     toHex,
     sameBinding,
     validateBinding,
+    requireExactRecord,
     mockRevocationDigest,
     requireCondition
 } from './authorization-contract.mjs';
@@ -204,6 +205,12 @@ export async function createAuthorizedSession({
     }
 
     function validateReceipt(receipt, statuses) {
+        requireExactRecord(
+            receipt,
+            ['mode', 'status', 'binding'],
+            'Invalid authorization receipt shape'
+        );
+
         requireCondition(
             receipt?.mode === 'mock' &&
             sameBinding(receipt.binding, binding) &&
@@ -279,8 +286,16 @@ export async function createAuthorizedSession({
         );
     }
 
-    function prepareCast({ text, timestamp }) {
+    function prepareCast(input) {
         requireActive();
+
+        requireExactRecord(
+            input,
+            ['text', 'timestamp'],
+            'Unexpected cast intent fields'
+        );
+
+        const { text, timestamp } = input;
 
         requireCondition(
             typeof text === 'string' &&
@@ -343,7 +358,7 @@ export async function createAuthorizedSession({
         }
     }
 
-    async function close() {
+    async function performClose() {
         enforceDeadlines();
 
         if (closed) return getStatus();
@@ -450,6 +465,11 @@ export async function createAuthorizedSession({
             busy = null;
         }
 
+        return getStatus();
+    }
+
+    async function close() {
+        await performClose();
         return getStatus();
     }
 

@@ -28,7 +28,44 @@ export function fromHex(hex) {
     );
 }
 
+export function requireExactRecord(value, fields, reason) {
+    requireCondition(
+        value !== null &&
+        typeof value === 'object' &&
+        (
+            Object.getPrototypeOf(value) === Object.prototype ||
+            Object.getPrototypeOf(value) === null
+        ),
+        reason
+    );
+
+    const keys = Reflect.ownKeys(value);
+
+    requireCondition(
+        keys.length === fields.length &&
+        fields.every(field => {
+            const descriptor =
+                Object.getOwnPropertyDescriptor(value, field);
+
+            return descriptor &&
+                Object.hasOwn(descriptor, 'value') &&
+                descriptor.enumerable;
+        }),
+        reason
+    );
+}
+
 export function validateBinding(binding) {
+    requireExactRecord(binding, [
+        'sessionId',
+        'publicKey',
+        'fid',
+        'network',
+        'scopes',
+        'localSigningDeadline',
+        'localKeyDeadline'
+    ], 'Invalid authorization binding shape');
+
     requireCondition(
         typeof binding.sessionId === 'string' &&
         /^[a-f0-9]{32}$/.test(binding.sessionId),
@@ -36,6 +73,7 @@ export function validateBinding(binding) {
     );
 
     requireCondition(
+        typeof binding.publicKey === 'string' &&
         /^[a-f0-9]{64}$/.test(binding.publicKey),
         'Invalid public key'
     );
