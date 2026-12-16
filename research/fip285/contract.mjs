@@ -132,11 +132,11 @@ export async function verifyDraftMessage({
         requireBytes(publicKey, PUBLIC_KEY_BYTES);
         requireBytes(signature, SIGNATURE_BYTES);
 
-        const data = dataBytes.slice();
-        const pk = publicKey.slice();
-        const sig = signature.slice();
-        const expectedHash = hash.slice();
-        const expectedSigner = signer.slice();
+        const data = new Uint8Array(dataBytes);
+        const pk = new Uint8Array(publicKey);
+        const sig = new Uint8Array(signature);
+        const expectedHash = new Uint8Array(hash);
+        const expectedSigner = new Uint8Array(signer);
 
         if (!equal(messageId(data), expectedHash)) {
             return false;

@@ -97,3 +97,8 @@ non-extractability and independent signature interoperability.
 
 Native signing is not exposed to the application.
 There is no JavaScript signing fallback.
+
+## Experimental results
+
+See [results.md](results.md) for measured browser capabilities,
+verification latency and final research boundaries.

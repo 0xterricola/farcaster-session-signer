@@ -158,3 +158,73 @@ test('Missing key lookup result rejected', async () => {
 
     assert.equal(await verifyDraftMessage(v), false);
 });
+
+function bufferVector() {
+    const v = vector();
+
+    for (const field of [
+        'dataBytes',
+        'hash',
+        'signer',
+        'publicKey',
+        'signature'
+    ]) {
+        v[field] = Buffer.from(v[field]);
+    }
+
+    return v;
+}
+
+test('Mutable Node Buffers cannot alter verification snapshot', async () => {
+    const v = bufferVector();
+
+    const pending = verifyDraftMessage(v);
+
+    for (const field of [
+        'dataBytes',
+        'hash',
+        'signer',
+        'publicKey',
+        'signature'
+    ]) {
+        v[field].fill(0);
+    }
+
+    assert.equal(await pending, true);
+});
+
+test('Unsigned data cannot be substituted after hash validation', async () => {
+    const v = bufferVector();
+
+    const index = v.dataBytes.length - 1;
+
+    v.dataBytes[index] ^= 1;
+
+    // Hash corresponds to modified, unsigned message data.
+    v.hash = Buffer.from(messageId(v.dataBytes));
+
+    const pending = verifyDraftMessage(v);
+
+    // Restore signed data after the initial synchronous hash check.
+    v.dataBytes[index] ^= 1;
+
+    assert.equal(await pending, false);
+});
+
+test('Public key cannot be substituted after key ID derivation', async () => {
+    const v = bufferVector();
+
+    v.publicKey[0] ^= 1;
+
+    // Signer identifier corresponds to the wrong public key.
+    v.signer = Buffer.from(
+        await keyId(v.publicKey, v.draftKeyType)
+    );
+
+    const pending = verifyDraftMessage(v);
+
+    // Restore the actual signing key during asynchronous verification.
+    v.publicKey[0] ^= 1;
+
+    assert.equal(await pending, false);
+});
