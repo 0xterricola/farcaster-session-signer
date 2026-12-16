@@ -6,8 +6,11 @@ await mkdir('dist-demo', { recursive: true });
 
 const result = await build({
     metafile: true,
-    entryPoints: ['demo/app.mjs'],
-    outfile: 'dist-demo/app.js',
+    entryPoints: {
+        app: 'demo/app.mjs',
+        pq: 'demo/pq-app.mjs'
+    },
+    outdir: 'dist-demo',
     platform: 'browser',
     format: 'esm',
     target: 'es2022',
@@ -16,7 +19,7 @@ const result = await build({
     legalComments: 'eof'
 });
 
-for (const file of ['index.html', 'style.css']) {
+for (const file of ['index.html', 'pq.html', 'style.css']) {
     await copyFile(`demo/${file}`, `dist-demo/${file}`);
 }
 

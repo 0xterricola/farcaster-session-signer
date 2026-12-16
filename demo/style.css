@@ -53,3 +53,11 @@ pre {
 summary { cursor: pointer; }
 footer { margin-top: 24px; }
 :focus-visible { outline: 2px solid #c4b5fd; outline-offset: 3px; }
+
+a { color: #c4b5fd; }
+nav { margin: 12px 0; }
+[data-state="valid"],
+[data-state="rejected"],
+[data-state="interoperable"] { color: #9dd7ad; }
+[data-state="unsupported"] { color: #d6b477; }
+[data-state="error"] { color: #f1a3a3; }
