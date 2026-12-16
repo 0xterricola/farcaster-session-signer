@@ -9,12 +9,13 @@
     "test:protocol": "node --test tests/s3-protocol.mjs",
     "test:authorization": "node --test tests/s4-authorization.mjs",
     "test:adversarial": "node --test tests/s5-adversarial.mjs",
-    "test:all": "npm test && npm run test:browser && npm run test:protocol && npm run test:authorization && npm run test:adversarial && npm run test:demo && npm run test:pq && npm run test:pq:browser",
+    "test:all": "npm test && npm run test:browser && npm run test:protocol && npm run test:authorization && npm run test:adversarial && npm run test:demo && npm run test:pq && npm run test:pq:browser && npm run test:pq:native",
     "build:demo": "node demo/build.mjs",
     "test:demo": "npm run build:demo && node --test tests/demo-acceptance.mjs",
     "test:pq": "node --test tests/fip285.test.mjs",
     "generate:pq-vector": "node research/fip285/generate-vector.mjs",
-    "test:pq:browser": "node --test tests/fip285-browser.test.mjs"
+    "test:pq:browser": "node --test tests/fip285-browser.test.mjs",
+    "test:pq:native": "node --test tests/fip285-native.test.mjs"
   },
   "devDependencies": {
     "@noble/hashes": "1.8.0",

@@ -120,6 +120,29 @@ for (const [name, engine] of Object.entries({
                 assert.ok(value >= 0);
             }
 
+            const native = await page.evaluate(
+                () => globalThis.runNativeMldsa44Probe()
+            );
+
+            assert.ok([
+                'unsupported',
+                'interoperable'
+            ].includes(native.status));
+
+            assert.equal(native.signingEnabled, false);
+
+            if (native.status === 'interoperable') {
+                assert.equal(native.checks.length, 9);
+                assert.equal(native.deniedExports.length, 5);
+                assert.equal(native.publicKeyBytes, 1312);
+                assert.equal(native.signatureBytes, 2420);
+            }
+
+            console.log(
+                `CAPABILITY: ${name} ${browser.version()} ` +
+                JSON.stringify(native)
+            );
+
             assert.deepEqual(unexpected, []);
             assert.deepEqual(errors, []);
 

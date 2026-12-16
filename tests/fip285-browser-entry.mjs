@@ -1,3 +1,4 @@
+import { probeNativeMldsa44 } from '../research/fip285/native-probe.mjs';
 import raw from './fixtures/fip285-mldsa44.json';
 
 import {
@@ -262,3 +263,6 @@ async function run() {
 // Test-only verification API.
 // No key generation, signing or network submission.
 globalThis.runFip285Verification = run;
+
+globalThis.runNativeMldsa44Probe = () =>
+    probeNativeMldsa44(raw);

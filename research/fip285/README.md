@@ -83,3 +83,17 @@ production performance.
 This suite verifies public cryptographic material only.
 It does not evaluate secret-dependent signing behavior,
 FID ownership, signer authorization or network acceptance.
+
+## Native signing feasibility
+
+See [signing-feasibility.md](signing-feasibility.md).
+
+    npm run test:pq:native
+    npm run test:pq:browser
+
+The native capability tests report unsupported runtimes
+explicitly. Supported runtimes must demonstrate private-key
+non-extractability and independent signature interoperability.
+
+Native signing is not exposed to the application.
+There is no JavaScript signing fallback.
