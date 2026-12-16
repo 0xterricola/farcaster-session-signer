@@ -36,6 +36,82 @@ async function state(page, id, expected) {
     );
 }
 
+async function checkNavigation(page, active) {
+    const nav = page.getByRole('navigation', {
+        name: 'Research demos'
+    });
+
+    assert.equal(await nav.count(), 1);
+    assert.equal(await nav.getByRole('link').count(), 3);
+
+    const classical = nav.getByRole('link', {
+        name: 'Classical session signer'
+    });
+
+    const pq = nav.getByRole('link', {
+        name: 'Post-Quantum Lab'
+    });
+
+    const source = nav.getByRole('link', {
+        name: 'GitHub'
+    });
+
+    assert.equal(await classical.getAttribute('href'), './index.html');
+    assert.equal(await pq.getAttribute('href'), './pq.html');
+
+    assert.equal(
+        await source.getAttribute('href'),
+        'https://github.com/0xterricola/farcaster-session-signer'
+    );
+
+    assert.equal(
+        await classical.getAttribute('aria-current'),
+        active === 'classical' ? 'page' : null
+    );
+
+    assert.equal(
+        await pq.getAttribute('aria-current'),
+        active === 'pq' ? 'page' : null
+    );
+
+    assert.equal(
+        await nav.locator('[aria-current="page"]').count(),
+        1
+    );
+
+    await page.setViewportSize({
+        width: 375,
+        height: 812
+    });
+
+    const fits = await nav.evaluate(element =>
+        element.scrollWidth <= element.clientWidth + 1
+    );
+
+    assert.equal(fits, true);
+
+    const linksVisible = await nav.getByRole('link')
+        .evaluateAll(links => links.every(link => {
+            const rect = link.getBoundingClientRect();
+
+            return rect.width > 0 &&
+                rect.height >= 44 &&
+                rect.left >= 0 &&
+                rect.right <= window.innerWidth + 1;
+        }));
+
+    assert.equal(linksVisible, true);
+
+    await page.setViewportSize({
+        width: 1280,
+        height: 800
+    });
+
+    console.log(
+        `PASS: shared navigation, active page and mobile layout (${active})`
+    );
+}
+
 for (const [name, engine] of Object.entries({
     chromium, firefox, webkit
 })) {
@@ -76,12 +152,14 @@ for (const [name, engine] of Object.entries({
             });
 
             await page.goto(base);
+            await checkNavigation(page, 'classical');
 
             await page.getByRole('link', {
                 name: 'Post-Quantum Lab'
             }).click();
 
             assert.equal(page.url(), base + 'pq.html');
+            await checkNavigation(page, 'pq');
 
             assert.equal(
                 await page.locator('h1').textContent(),
@@ -217,6 +295,7 @@ for (const [name, engine] of Object.entries({
             }).click();
 
             assert.equal(page.url(), base + 'index.html');
+            await checkNavigation(page, 'classical');
 
             assert.equal(
                 await page.locator('#phase').textContent(),

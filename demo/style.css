@@ -61,3 +61,69 @@ nav { margin: 12px 0; }
 [data-state="interoperable"] { color: #9dd7ad; }
 [data-state="unsupported"] { color: #d6b477; }
 [data-state="error"] { color: #f1a3a3; }
+
+
+/* Shared research navigation */
+.research-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 24px;
+    padding: 6px;
+    border: 1px solid currentColor;
+    border-color: color-mix(
+        in srgb, currentColor 20%, transparent
+    );
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.research-nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 8px 14px;
+    border-radius: 6px;
+    color: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.research-nav a[aria-current="page"] {
+    background: color-mix(
+        in srgb, currentColor 12%, transparent
+    );
+    box-shadow: inset 0 -2px currentColor;
+    font-weight: 700;
+}
+
+.research-nav a:hover {
+    background: color-mix(
+        in srgb, currentColor 8%, transparent
+    );
+}
+
+.research-nav a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.research-nav .research-source {
+    margin-left: auto;
+}
+
+@media (max-width: 520px) {
+    .research-nav a {
+        flex: 1 1 auto;
+        padding-inline: 10px;
+    }
+
+    .research-nav .research-source {
+        margin-left: 0;
+    }
+}
