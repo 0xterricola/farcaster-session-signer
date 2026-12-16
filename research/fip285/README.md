@@ -102,3 +102,24 @@ There is no JavaScript signing fallback.
 
 See [results.md](results.md) for measured browser capabilities,
 verification latency and final research boundaries.
+
+## Interactive reviewer demonstration
+
+The static reviewer demo includes a separate Post-Quantum Lab
+at `pq.html`.
+
+It verifies the public OpenSSL fixture, demonstrates rejection
+of modified cryptographic inputs and runs the native Web Crypto
+signing capability probe on explicit user request.
+
+The native probe signs only the fixed synthetic fixture.
+It does not create a reusable PQ session, return private-key
+handles or authorize any Farcaster account.
+
+Unsupported runtimes remain verification-only.
+
+Run the deployed-shaped browser acceptance:
+
+    npm run test:demo:pq
+
+The existing classical session lifecycle remains independent.

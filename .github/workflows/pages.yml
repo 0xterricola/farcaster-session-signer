@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -74,6 +73,8 @@ jobs:
         run: |
           test -s dist-demo/index.html
           test -s dist-demo/app.js
+          test -s dist-demo/pq.html
+          test -s dist-demo/pq.js
           test -s dist-demo/style.css
           test -s dist-demo/THIRD-PARTY-NOTICES.txt
           cmp LICENSE dist-demo/LICENSE

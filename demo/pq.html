@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; worker-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+    <title>Post-Quantum Lab | Farcaster Session Signer</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main>
+    <header>
+        <nav><a href="./index.html">Classical session signer</a></nav>
+        <p class="eyebrow">FIP-285 / Draft interoperability research</p>
+        <h1>Post-Quantum Lab</h1>
+        <p>ML-DSA-44 verification and native browser signing.</p>
+        <p class="notice">
+            Synthetic offline research only. No account authorization,
+            network registration or Snapchain submission.
+        </p>
+    </header>
+
+    <section>
+        <h2>01 / Public interoperability vector</h2>
+        <p>Independently generated using OpenSSL.</p>
+        <dl>
+            <dt>Algorithm</dt><dd>Pure ML-DSA-44</dd>
+            <dt>Synthetic FID</dt><dd>424242</dd>
+            <dt>Network</dt><dd>TESTNET fixture</dd>
+            <dt>Public key</dt><dd>1,312 bytes</dd>
+            <dt>Signature</dt><dd>2,420 bytes</dd>
+            <dt>Message identifier</dt><dd>20 bytes</dd>
+            <dt>Signer identifier</dt><dd>32 bytes</dd>
+            <dt>ML-DSA context</dt><dd>Empty</dd>
+        </dl>
+        <p id="fixture-text"></p>
+        <details>
+            <summary>Inspect complete public fixture</summary>
+            <pre id="fixture"></pre>
+        </details>
+    </section>
+
+    <section>
+        <h2>02 / Verify or tamper</h2>
+        <label for="mutation">Verification scenario</label>
+        <select id="mutation">
+            <option value="valid">Original signed message</option>
+            <option value="data">Modify message data</option>
+            <option value="rehash">Modify data and recompute hash</option>
+            <option value="signature">Modify signature</option>
+            <option value="key">Substitute public key and key ID</option>
+        </select>
+        <div class="actions">
+            <button id="verify">Run verification</button>
+        </div>
+        <p id="verify-result" data-state="idle"
+            role="status" aria-live="polite">Not tested</p>
+        <pre id="verify-details"></pre>
+    </section>
+
+    <section>
+        <h2>03 / Native browser signing</h2>
+        <p>
+            Generate a disposable non-extractable Web Crypto key,
+            sign the fixed synthetic message and verify the result
+            independently.
+        </p>
+        <div class="actions">
+            <button id="native">Test native ML-DSA-44 signing</button>
+        </div>
+        <p id="native-result" data-state="idle"
+            role="status" aria-live="polite">Not tested</p>
+        <pre id="native-details"></pre>
+    </section>
+
+    <section>
+        <h2>Security boundaries</h2>
+        <p>
+            Native key generation is explicitly initiated by the user.
+            The signing probe does not return a reusable private-key handle.
+            Unsupported runtimes remain verification-only.
+        </p>
+        <p>
+            No JavaScript signing fallback. No application key persistence.
+            No claim of constant-time certification, physical zeroization,
+            XSS immunity or activated FIP-285 support.
+        </p>
+        <p>
+            The experimental key type and cryptographic envelope are
+            draft research values, not an accepted network message.
+        </p>
+    </section>
+
+    <footer>Terricola · Farcaster session signer research</footer>
+</main>
+<script type="module" src="./pq.js"></script>
+</body>
+</html>
