@@ -139,6 +139,7 @@ function registrationMatches(registration, expected) {
         registration.deadline === expected.deadline &&
         registration.authorizationHash === expected.authorizationHash &&
         uint32(registration.registeredAt) &&
+        registration.registeredAt <= expected.deadline &&
         uint32(registration.lastUsedAt) &&
         registration.lastUsedAt >= registration.registeredAt;
 }

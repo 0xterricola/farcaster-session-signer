@@ -212,3 +212,14 @@ test('Matching fabricated evidence cannot enable signing', () => {
     // Matching fields alone are deliberately insufficient.
     reconcile(v, 'active-at-observed-block');
 });
+
+test('Registration after signed deadline rejected', () => {
+    const v = fixture();
+
+    v.nowFarcasterSeconds = 1070;
+    v.evidence.blockTimestamp = 1070;
+    v.evidence.registration.registeredAt = 1061;
+    v.evidence.registration.lastUsedAt = 1061;
+
+    reconcile(v, 'unknown');
+});

@@ -91,3 +91,14 @@ See [platform-auth.md](platform-auth.md).
 The adapter research verifies both user custody authorization
 and application SignedKeyRequest metadata using the pinned
 official SDK. Supplied custody identities remain synthetic.
+
+## Final security review
+
+See [security-review.md](security-review.md).
+
+`reviewSyntheticRegistration` is the composed offline
+research entry point. It derives the registration expectation
+from the supplied authorization and returns a non-authoritative
+review report.
+
+No report enables signing, submission or automatic retries.

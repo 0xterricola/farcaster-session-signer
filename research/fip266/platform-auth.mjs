@@ -1,4 +1,8 @@
 import {
+    requireExactRecord
+} from '../../src/authorization-contract.mjs';
+
+import {
     GASLESS_SIGNED_KEY_REQUEST_EIP_712_TYPES,
     encodeGaslessSignedKeyRequestMetadata,
     decodeGaslessSignedKeyRequestMetadata,
@@ -92,15 +96,17 @@ export function buildAppKeyRequest({
 
 // Offline verification against supplied synthetic custody
 // identities. This does not authenticate those identities.
-export async function verifySyntheticAuthorization({
-    request,
-    appFid,
-    expectedUserCustody,
-    expectedAppCustody,
-    custodySignature,
-    metadata,
-    observedUserNonce
-} = {}) {
+export const AUTHORIZATION_FIELDS = Object.freeze([
+    'request',
+    'appFid',
+    'expectedUserCustody',
+    'expectedAppCustody',
+    'custodySignature',
+    'metadata',
+    'observedUserNonce'
+]);
+
+export async function verifySyntheticAuthorization(input) {
     const result = (verified, reason) => Object.freeze({
         mode: 'synthetic-research',
         verified,
@@ -111,6 +117,34 @@ export async function verifySyntheticAuthorization({
     });
 
     try {
+        requireExactRecord(
+            input,
+            AUTHORIZATION_FIELDS,
+            'Invalid authorization input'
+        );
+
+        const {
+            request,
+            appFid,
+            expectedUserCustody,
+            expectedAppCustody,
+            custodySignature,
+            metadata,
+            observedUserNonce
+        } = input;
+
+        requireValue(
+            Number.isSafeInteger(appFid) && appFid > 0,
+            'Invalid application FID'
+        );
+
+        requireValue(
+            metadata instanceof Uint8Array &&
+            metadata.length > 0 &&
+            metadata.length <= 1024,
+            'Invalid metadata length'
+        );
+
         requireValue(
             address(expectedUserCustody) &&
             address(expectedAppCustody),

@@ -214,3 +214,183 @@ test('Verification snapshots isolate caller byte mutation', async () => {
 
     assert.equal((await pending).verified, true);
 });
+
+test('Null authorization fails closed', async () => {
+    await expect(null, false);
+});
+
+test('Coercible application FID rejected', async () => {
+    const v = await fixture();
+    v.appFid = String(v.appFid);
+    await expect(v, false);
+});
+
+test('Oversized metadata rejected', async () => {
+    const v = await fixture();
+    v.metadata = new Uint8Array(1025);
+    await expect(v, false);
+});
+
+test('Unexpected authority field rejected', async () => {
+    const v = await fixture();
+    v.networkAuthorizationEstablished = true;
+    await expect(v, false);
+});
+
+test('Accessor authorization rejected without invocation', async () => {
+    const v = await fixture();
+    let invoked = false;
+
+    Object.defineProperty(v, 'appFid', {
+        enumerable: true,
+        get() {
+            invoked = true;
+            return 424243;
+        }
+    });
+
+    await expect(v, false);
+    assert.equal(invoked, false);
+});
+
+test('Boundary: custody signature does not bind app FID', async () => {
+    const v = await fixture();
+    const replacementApp =
+        privateKeyToAccount(generatePrivateKey());
+
+    const replacementFid = 424244;
+
+    const signature = hexToBytes(
+        await replacementApp.signTypedData(
+            buildAppKeyRequest({
+                appFid: replacementFid,
+                publicKey: v.request.publicKey,
+                deadline: 1060
+            })
+        )
+    );
+
+    const metadata = encodeGaslessSignedKeyRequestMetadata({
+        requestFid: BigInt(replacementFid),
+        requestSigner: replacementApp.address,
+        signature,
+        deadline: 1060n
+    });
+
+    assert.ok(metadata.isOk());
+
+    // Original expected app identity must reject substitution.
+    const changed = {
+        ...v,
+        metadata: metadata.value
+    };
+
+    await expect(changed, false);
+
+    // If the expected app identity is also replaced,
+    // both signatures verify against the supplied identities.
+    // This demonstrates the boundary, not network authority.
+    changed.appFid = replacementFid;
+    changed.expectedAppCustody = replacementApp.address;
+
+    await expect(changed, true);
+});
+
+async function reviewFixture() {
+    const { createRegistrationExpectation } =
+        await import('../research/fip266/reconciliation.mjs');
+
+    const authorization = await fixture();
+
+    const expected = createRegistrationExpectation(
+        authorization.request,
+        authorization.appFid
+    );
+
+    return {
+        authorization,
+        nowFarcasterSeconds: 1040,
+        anchorBlockHeight: 100,
+        evidence: {
+            network: expected.network,
+            fid: expected.fid,
+            publicKey: expected.publicKey,
+            blockHeight: 101,
+            blockTimestamp: 1040,
+            state: 'active',
+            registration: {
+                appFid: expected.appFid,
+                keyType: expected.keyType,
+                scopes: [...expected.scopes],
+                ttl: expected.ttl,
+                nonce: expected.nonce,
+                deadline: expected.deadline,
+                authorizationHash: expected.authorizationHash,
+                registeredAt: 1005,
+                lastUsedAt: 1005
+            }
+        }
+    };
+}
+
+async function review(input) {
+    const { reviewSyntheticRegistration } =
+        await import('../research/fip266/review.mjs');
+
+    const result = await reviewSyntheticRegistration(input);
+
+    for (const field of [
+        'signingEnabled',
+        'submissionEnabled',
+        'retryPermitted',
+        'networkAuthorizationEstablished',
+        'networkRevocationConfirmed'
+    ]) {
+        assert.equal(result[field], false);
+    }
+
+    assert.ok(Object.isFrozen(result));
+
+    return result;
+}
+
+test('Composed review remains non-authoritative', async () => {
+    const result = await review(await reviewFixture());
+
+    assert.equal(
+        result.authorization,
+        'synthetic-signatures-verified'
+    );
+
+    assert.equal(
+        result.observation,
+        'active-at-observed-block'
+    );
+});
+
+test('Valid observation cannot rescue invalid signatures', async () => {
+    const v = await reviewFixture();
+
+    v.authorization.custodySignature[0] ^= 1;
+
+    const result = await review(v);
+
+    assert.equal(result.authorization, 'rejected');
+    assert.equal(result.observation, 'unknown');
+});
+
+test('Valid signatures cannot rescue substituted evidence', async () => {
+    const v = await reviewFixture();
+
+    v.evidence.registration.authorizationHash =
+        `0x${'ff'.repeat(32)}`;
+
+    const result = await review(v);
+
+    assert.equal(
+        result.authorization,
+        'synthetic-signatures-verified'
+    );
+
+    assert.equal(result.observation, 'unknown');
+});
