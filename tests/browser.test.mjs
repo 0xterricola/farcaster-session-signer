@@ -5,10 +5,15 @@ import { chromium, firefox, webkit } from "playwright";
 
 const origin = "https://session-signer.test";
 
-const source = await readFile(
-    new URL("../src/session-key.mjs", import.meta.url),
-    "utf8"
-);
+const sources = new Map(await Promise.all(
+    ["session-key.mjs", "deadline.mjs"].map(async name => [
+        `/src/${name}`,
+        await readFile(
+            new URL(`../src/${name}`, import.meta.url),
+            "utf8"
+        )
+    ])
+));
 
 for (const [name, engine] of Object.entries({
     chromium, firefox, webkit
@@ -54,13 +59,13 @@ for (const [name, engine] of Object.entries({
                         body: "<!doctype html><title>Signer lab</title>"
                     });
                 } else if (
-                    url.pathname === "/src/session-key.mjs"
+                    sources.has(url.pathname)
                 ) {
                     await route.fulfill({
                         status: 200,
                         contentType: "text/javascript",
                         headers,
-                        body: source
+                        body: sources.get(url.pathname)
                     });
                 } else {
                     unexpected.push("unexpected resource");

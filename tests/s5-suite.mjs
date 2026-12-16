@@ -514,6 +514,95 @@ export const cases = [
         });
     }],
 
+    ['early operation timer cannot settle registration', async () => {
+        const base = createMockAuthorizationAdapter();
+        const gate = deferred();
+        const early = deferred();
+
+        const s = await session({
+            signingLifetimeMs: 1000,
+            revocationWindowMs: 1000,
+
+            adapter: {
+                ...base,
+
+                async register(binding) {
+                    await gate.promise;
+                    return base.register(binding);
+                }
+            }
+        });
+
+        const original = globalThis.setTimeout;
+
+        let injected = false;
+        let pending;
+
+        try {
+            // Force the first operation timeout to wake early,
+            // independently of operating-system timer precision.
+            globalThis.setTimeout = function (
+                callback,
+                delay,
+                ...args
+            ) {
+                if (!injected && delay > 0) {
+                    injected = true;
+
+                    return original.call(globalThis, () => {
+                        callback(...args);
+                        early.resolve();
+                    }, 0);
+                }
+
+                return original.call(
+                    globalThis,
+                    callback,
+                    delay,
+                    ...args
+                );
+            };
+
+            try {
+                pending = register(s);
+            } finally {
+                globalThis.setTimeout = original;
+            }
+
+            check(injected, 'Early timeout was not injected');
+
+            await early.promise;
+
+            const beforeDeadline = s.getStatus();
+
+            equal(beforeDeadline.phase, 'registering');
+            equal(beforeDeadline.keyRetained, true);
+            equal(beforeDeadline.ordinarySigningEnabled, false);
+
+            const expired = await pending;
+
+            equal(expired.phase, 'closed');
+            equal(expired.keyRetained, false);
+            equal(expired.registration, 'unknown');
+            equal(expired.operation, null);
+
+            equal(
+                expired.networkDisposition,
+                'unresolved-at-disposal'
+            );
+
+            await rejects(() => s.prepareCast(cast));
+        } finally {
+            globalThis.setTimeout = original;
+
+            gate.resolve();
+
+            if (pending) await pending;
+
+            await s.close();
+        }
+    }],
+
     ['late registration remains unresolved after disposal', async () => {
         const base = createMockAuthorizationAdapter();
         const gate = deferred();

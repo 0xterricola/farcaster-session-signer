@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/session-key.test.mjs",
+    "test": "node --test tests/session-key.test.mjs tests/deadline.test.mjs",
     "test:browser": "node --test tests/browser.test.mjs",
     "test:protocol": "node --test tests/s3-protocol.mjs",
     "test:authorization": "node --test tests/s4-authorization.mjs",

@@ -1,3 +1,5 @@
+import { scheduleDeadline } from './deadline.mjs';
+
 import {
     FarcasterNetwork,
     MessageType
@@ -88,8 +90,8 @@ export async function createAuthorizedSession({
     let busy = null;
     let reason = null;
 
-    let signingTimer;
-    let keyTimer;
+    let cancelSigningTimer;
+    let cancelKeyTimer;
 
     const preparedIntents = new WeakSet();
 
@@ -107,10 +109,21 @@ export async function createAuthorizedSession({
         closing = true;
         reason = why;
 
-        clearTimeout(signingTimer);
-        clearTimeout(keyTimer);
+        cancelSigningTimer?.();
+        cancelKeyTimer?.();
 
         key.dispose();
+    }
+
+    function expireOrdinarySigning() {
+        if (closed) return;
+
+        closing = true;
+        reason ??= 'ordinary-signing-expired';
+
+        if (registration === 'not-started') {
+            terminate('expired-before-registration');
+        }
     }
 
     function enforceDeadlines() {
@@ -125,12 +138,7 @@ export async function createAuthorizedSession({
         }
 
         if (remaining(signingLifetimeMs) <= 0) {
-            closing = true;
-            reason ??= 'ordinary-signing-expired';
-
-            if (registration === 'not-started') {
-                terminate('expired-before-registration');
-            }
+            expireOrdinarySigning();
         }
     }
 
@@ -182,7 +190,7 @@ export async function createAuthorizedSession({
             'Session key unavailable'
         );
 
-        let timer;
+        let cancelOperationTimer;
 
         try {
             return await Promise.race([
@@ -191,16 +199,20 @@ export async function createAuthorizedSession({
                 ),
 
                 new Promise((_, reject) => {
-                    timer = setTimeout(
-                        () => reject(
-                            new Error('Mock operation deadline')
-                        ),
-                        Math.max(0, remaining(totalLifetime))
+                    cancelOperationTimer = scheduleDeadline(
+                        () => remaining(totalLifetime),
+                        () => {
+                            terminate('local-key-expired');
+
+                            reject(
+                                new Error('Mock operation deadline')
+                            );
+                        }
                     );
                 })
             ]);
         } finally {
-            clearTimeout(timer);
+            cancelOperationTimer?.();
         }
     }
 
@@ -473,18 +485,14 @@ export async function createAuthorizedSession({
         return getStatus();
     }
 
-    signingTimer = setTimeout(
-        enforceDeadlines,
-        Math.max(0, Math.ceil(
-            remaining(signingLifetimeMs)
-        ))
+    cancelSigningTimer = scheduleDeadline(
+        () => remaining(signingLifetimeMs),
+        expireOrdinarySigning
     );
 
-    keyTimer = setTimeout(
-        enforceDeadlines,
-        Math.max(0, Math.ceil(
-            remaining(totalLifetime)
-        ))
+    cancelKeyTimer = scheduleDeadline(
+        () => remaining(totalLifetime),
+        () => terminate('local-key-expired')
     );
 
     enforceDeadlines();

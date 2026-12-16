@@ -1,3 +1,5 @@
+import { scheduleDeadline } from './deadline.mjs';
+
 // Internal cryptographic primitive, not an authorized
 // Farcaster message-signing interface.
 
@@ -28,7 +30,7 @@ export async function createSessionKey({ lifetimeMs }) {
 
     let phase = "ready";
     let reason = null;
-    let timer;
+    let cancelExpiry;
 
     function terminate(cause) {
         if (phase === "closed") return;
@@ -36,7 +38,7 @@ export async function createSessionKey({ lifetimeMs }) {
         privateKey = null;
         phase = "closed";
         reason = cause;
-        clearTimeout(timer);
+        cancelExpiry?.();
     }
 
     function checkExpiry() {
@@ -47,14 +49,14 @@ export async function createSessionKey({ lifetimeMs }) {
         }
     }
 
-    timer = setTimeout(
+    cancelExpiry = scheduleDeadline(
+        () => Math.min(
+            monotonicDeadline - performance.now(),
+            wallDeadline - Date.now()
+        ),
         () => terminate("expired"),
-        lifetimeMs
+        { unref: true }
     );
-
-    // Do not keep Node test processes alive.
-    // Browser timers do not expose unref().
-    timer?.unref?.();
 
     async function signDigest(digest) {
         checkExpiry();

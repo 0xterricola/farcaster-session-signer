@@ -74,3 +74,22 @@ externally registered signer.
 
 S5 remains synthetic TESTNET-only research.
 No real registration, publishing or backend is enabled.
+
+## Deadline scheduling portability
+
+Node and browser timer callbacks are wake-up mechanisms,
+not proof that an authorization deadline has elapsed.
+
+All security-critical deadline callbacks recheck the
+remaining wall-clock and monotonic lifetime. Early callbacks
+rearm using a rounded-up positive delay.
+
+Hard operation expiration closes the local capability before
+settling the operation timeout. Unknown external registration
+remains unresolved rather than falsely reported as revoked.
+
+Regression includes deterministic early callback injection
+and forced early registration timeout across Node, Chromium,
+Firefox and WebKit.
+
+Session lifetimes and authorization restrictions are unchanged.
