@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+    <title>Farcaster Session Signer</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main>
+    <header>
+        <p class="eyebrow">Independent protocol research</p>
+        <h1>Farcaster Session Signer</h1>
+        <p>Ephemeral browser keys. Scoped signing. Bounded lifetimes.</p>
+        <p class="notice">
+            Research demonstration. Synthetic TESTNET messages.
+            Registration and revocation are simulated.
+            Nothing is submitted to Snapchain.
+        </p>
+    </header>
+
+    <section>
+        <h2>01 / Session</h2>
+        <label for="scenario">Authorization scenario</label>
+        <select id="scenario">
+            <option value="normal">Normal lifecycle</option>
+            <option value="registration">Lost registration response</option>
+            <option value="revocation">Lost revocation response</option>
+        </select>
+
+        <label for="lifetime">Local signing lifetime</label>
+        <select id="lifetime">
+            <option value="60000">60 seconds</option>
+            <option value="5000">5 seconds — expiration test</option>
+        </select>
+
+        <div class="actions">
+            <button id="generate">Generate ephemeral key</button>
+            <button id="register" disabled>Approve mock registration</button>
+        </div>
+
+        <dl>
+            <dt>Session phase</dt>
+            <dd id="phase">none</dd>
+            <dt>Registration</dt>
+            <dd id="registration">not-started</dd>
+            <dt>Revocation</dt>
+            <dd id="revocation">not-started</dd>
+            <dt>Network disposition (simulated)</dt>
+            <dd id="disposition">no-registration</dd>
+            <dt>Ordinary signing</dt>
+            <dd id="signing">disabled</dd>
+            <dt>Local signing time remaining</dt>
+            <dd id="remaining">—</dd>
+            <dt>Local key capability</dt>
+            <dd id="retention">none</dd>
+        </dl>
+
+        <details>
+            <summary>Inspect registration binding</summary>
+            <pre id="binding">No session</pre>
+        </details>
+    </section>
+
+    <section>
+        <h2>02 / Construct and sign</h2>
+        <label for="cast">Synthetic cast content</label>
+        <textarea id="cast" rows="3">Hello from an ephemeral Farcaster session.</textarea>
+
+        <div class="actions">
+            <button id="prepare" disabled>Prepare cast</button>
+            <button id="sign" disabled>Approve and sign</button>
+        </div>
+
+        <pre id="intent">No prepared intent</pre>
+
+        <h3>Signed message</h3>
+        <p id="verification">Not generated</p>
+        <pre id="message">No signed message</pre>
+
+        <details>
+            <summary>Inspect complete protobuf envelope</summary>
+            <pre id="wire"></pre>
+        </details>
+    </section>
+
+    <section>
+        <h2>03 / Terminate authorization</h2>
+        <p>
+            Ordinary signing stops at expiration.
+            A separate local window retains capability
+            for mock revocation.
+        </p>
+
+        <button id="close" disabled>Close / reconcile session</button>
+
+        <p id="result" role="status" aria-live="polite"></p>
+    </section>
+
+    <section>
+        <h2>Security boundaries</h2>
+        <p>
+            Private keys are non-extractable Web Crypto keys.
+            They are not persisted by this application.
+        </p>
+        <p>
+            Arbitrary same-origin JavaScript can misuse signing
+            capabilities. Local approval is not trusted UI consent.
+            Mock receipts are not authenticated network confirmations.
+        </p>
+        <p>
+            Reloading discards local capability; it does not prove
+            network revocation. Protocol-enforced expiration,
+            real authorization and direct submission remain unresolved.
+        </p>
+    </section>
+
+    <footer>Terricola · Farcaster session signer research</footer>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
