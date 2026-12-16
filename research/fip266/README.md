@@ -72,3 +72,12 @@ The existing authorization controller remains mock-only.
 
     npm ci
     npm run test:platform-auth
+
+## Registration reconciliation
+
+See [reconciliation.md](reconciliation.md).
+
+The synthetic evidence classifier distinguishes pending,
+absent, active, expired, removed and unknown observations.
+
+No observation grants real signing authority.

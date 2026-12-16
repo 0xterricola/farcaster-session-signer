@@ -17,7 +17,7 @@
     "test:pq:browser": "node --test tests/fip285-browser.test.mjs",
     "test:pq:native": "node --test tests/fip285-native.test.mjs",
     "test:demo:pq": "npm run build:demo && node --test tests/pq-demo.test.mjs",
-    "test:platform-auth": "node --test tests/fip266-key-add.test.mjs"
+    "test:platform-auth": "node --test tests/fip266-key-add.test.mjs tests/fip266-reconciliation.test.mjs"
   },
   "devDependencies": {
     "@noble/hashes": "1.8.0",
