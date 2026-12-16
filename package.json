@@ -5,9 +5,16 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/session-key.test.mjs",
-    "test:browser": "node --test tests/browser.test.mjs"
+    "test:browser": "node --test tests/browser.test.mjs",
+    "test:protocol": "node --test tests/s3-protocol.mjs"
   },
   "devDependencies": {
-    "playwright": "1.66.0"
+    "playwright": "1.66.0",
+    "esbuild": "0.25.12",
+    "hash-wasm": "4.12.0"
+  },
+  "dependencies": {
+    "@farcaster/core": "0.21.0",
+    "neverthrow": "6.2.2"
   }
 }
