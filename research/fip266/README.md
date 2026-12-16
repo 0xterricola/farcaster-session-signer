@@ -21,10 +21,12 @@ server or external signing service.
 
 ## Research policy
 
-The offline fixture uses OP Sepolia chain ID 11155420.
+The gasless authorization domain follows the pinned SDK:
+Farcaster KeyAdd, version 1, chain ID 1.
 
-This is a research domain selection, not confirmation of an
-official Platform Auth environment.
+The EIP-712 domain is not a network selector. Research
+observations remain synthetic and no network authorization
+is established.
 
 Sliding TTL is restricted locally to 1–300 seconds.
 This is not the protocol's general maximum TTL.
@@ -81,3 +83,11 @@ The synthetic evidence classifier distinguishes pending,
 absent, active, expired, removed and unknown observations.
 
 No observation grants real signing authority.
+
+## Platform Auth integration
+
+See [platform-auth.md](platform-auth.md).
+
+The adapter research verifies both user custody authorization
+and application SignedKeyRequest metadata using the pinned
+official SDK. Supplied custody identities remain synthetic.

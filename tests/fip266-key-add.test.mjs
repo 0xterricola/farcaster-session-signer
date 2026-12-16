@@ -119,7 +119,7 @@ test('Authorization uses explicit CAST_ADD and bounded TTL', () => {
     assert.deepEqual(payload.message.scopes, [1]);
     assert.equal(payload.message.keyType, 1);
     assert.equal(payload.message.ttl, 60);
-    assert.equal(payload.domain.chainId, 11155420);
+    assert.equal(payload.domain.chainId, 1);
 });
 
 test('Authorization payload is immutable', () => {

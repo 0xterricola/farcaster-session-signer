@@ -1,3 +1,7 @@
+import {
+    GASLESS_KEY_EIP_712_DOMAIN,
+    GASLESS_KEY_ADD_TYPE
+} from '@farcaster/core';
 import { hashTypedData } from 'viem';
 
 import {
@@ -6,19 +10,15 @@ import {
 } from '../../src/authorization-contract.mjs';
 
 // Offline research policy, not protocol-wide limits.
-export const RESEARCH_CHAIN_ID = 11155420;
+export const RESEARCH_CHAIN_ID = GASLESS_KEY_EIP_712_DOMAIN.chainId;
 export const MAX_RESEARCH_TTL = 300;
 
 export const KEY_ADD_TYPES = Object.freeze({
-    KeyAdd: Object.freeze([
-        Object.freeze({ name: 'fid', type: 'uint256' }),
-        Object.freeze({ name: 'key', type: 'bytes' }),
-        Object.freeze({ name: 'keyType', type: 'uint32' }),
-        Object.freeze({ name: 'scopes', type: 'uint32[]' }),
-        Object.freeze({ name: 'ttl', type: 'uint32' }),
-        Object.freeze({ name: 'nonce', type: 'uint32' }),
-        Object.freeze({ name: 'deadline', type: 'uint256' })
-    ])
+    KeyAdd: Object.freeze(
+        GASLESS_KEY_ADD_TYPE.map(field =>
+            Object.freeze({ ...field })
+        )
+    )
 });
 
 function uint32(value) {
