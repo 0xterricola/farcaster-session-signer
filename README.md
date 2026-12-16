@@ -1,5 +1,7 @@
 # Farcaster Session Signer
 
+[Interactive demonstration](https://0xterricola.github.io/farcaster-session-signer/)
+
 An independent browser-native ephemeral signer reference
 implementation for Farcaster protocol research.
 
@@ -32,3 +34,13 @@ registration or network publishing is included.
 Third-party dependencies remain subject to their respective
 licenses. This license does not change the documented
 research-only security boundaries.
+
+## Static distribution
+
+The GitHub Pages demo is deployed after comprehensive
+Node and cross-browser regression.
+
+The static distribution includes the original MIT license
+and bundled dependency notices. Version-specific upstream
+license provenance is documented in
+[third-party/licenses](third-party/licenses/README.md).
