@@ -57,3 +57,25 @@ If local key disposal prevents self-revocation, recovery must
 use an appropriate external authorization mechanism.
 
 Browser termination cannot guarantee network revocation.
+
+## Browser acceptance
+
+The browser harness exercises the actual session key
+implementation in Chromium, Firefox and WebKit.
+
+It verifies non-extractability, signing interoperability
+within each engine, defensive copies, concurrency rejection,
+local expiration and disposal.
+
+The test-only key generation interception demonstrates that
+same-origin JavaScript can obtain a CryptoKey handle.
+Non-extractability does not prevent abuse of that handle.
+
+Playwright routes a synthetic HTTPS origin in memory.
+No application server or remote signing service is required.
+
+Playwright WebKit acceptance is not equivalent to testing
+every released Safari or iOS version.
+
+Browser tests do not establish protocol-enforced authorization,
+network revocation, physical zeroization or XSS immunity.
