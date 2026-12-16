@@ -1,0 +1,50 @@
+# FIP-285 interoperability research
+
+Specification:
+https://github.com/farcasterxyz/protocol/discussions/285
+
+Draft reviewed December 16, 2026.
+
+This isolated research module implements:
+
+- BLAKE3-160 message identifiers.
+- Domain-separated SHA-256 signing inputs.
+- SHA-256 key IDs with uint32 big-endian key types.
+- Pure ML-DSA-44 verification with empty context.
+- Independent OpenSSL-generated public fixtures.
+
+The draft key type is experimental and may change.
+
+## Reproduction
+
+    npm ci
+    npm run test:pq
+
+To generate a fresh synthetic public vector, use OpenSSL
+3.5 or later with ML-DSA support:
+
+    OPENSSL_BIN=/path/to/openssl npm run generate:pq-vector
+    npm run test:pq
+
+Vector generation creates a disposable native test key.
+Private key files exist only in a restricted temporary
+directory and are removed afterward. Filesystem removal
+does not guarantee physical zeroization.
+
+## Security boundary
+
+The JavaScript dependency is used for verification only.
+It is not an approved constant-time signing implementation.
+
+No browser ML-DSA private keys are generated or imported.
+No post-quantum signing API is exposed to the existing demo.
+No protocol activation, registration, custody integration,
+network authorization or submission is implemented.
+
+Matching a public key to a key ID does not authenticate
+its association with an FID or prove active authorization.
+
+These are draft interoperability fixtures, not official
+Snapchain conformance vectors.
+
+The classical implementation remains independent.

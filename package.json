@@ -9,14 +9,18 @@
     "test:protocol": "node --test tests/s3-protocol.mjs",
     "test:authorization": "node --test tests/s4-authorization.mjs",
     "test:adversarial": "node --test tests/s5-adversarial.mjs",
-    "test:all": "npm test && npm run test:browser && npm run test:protocol && npm run test:authorization && npm run test:adversarial && npm run test:demo",
+    "test:all": "npm test && npm run test:browser && npm run test:protocol && npm run test:authorization && npm run test:adversarial && npm run test:demo && npm run test:pq",
     "build:demo": "node demo/build.mjs",
-    "test:demo": "npm run build:demo && node --test tests/demo-acceptance.mjs"
+    "test:demo": "npm run build:demo && node --test tests/demo-acceptance.mjs",
+    "test:pq": "node --test tests/fip285.test.mjs",
+    "generate:pq-vector": "node research/fip285/generate-vector.mjs"
   },
   "devDependencies": {
-    "playwright": "1.66.0",
+    "@noble/hashes": "1.8.0",
+    "@noble/post-quantum": "0.4.1",
     "esbuild": "0.25.12",
-    "hash-wasm": "4.12.0"
+    "hash-wasm": "4.12.0",
+    "playwright": "1.66.0"
   },
   "dependencies": {
     "@farcaster/core": "0.21.0",
