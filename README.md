@@ -24,3 +24,11 @@ The demonstration build is generated in `dist-demo/`.
 
 No application backend, persistent private keys, real signer
 registration or network publishing is included.
+
+## License
+
+[MIT](LICENSE) — Copyright (c) 2026 Terricola (0xterricola).
+
+Third-party dependencies remain subject to their respective
+licenses. This license does not change the documented
+research-only security boundaries.

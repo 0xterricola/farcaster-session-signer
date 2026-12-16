@@ -19,3 +19,5 @@ for (const file of ['index.html', 'style.css']) {
 }
 
 console.log('PASS: static demo built in dist-demo/');
+
+await copyFile('LICENSE', 'dist-demo/LICENSE');

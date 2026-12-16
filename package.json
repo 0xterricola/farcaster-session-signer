@@ -21,5 +21,6 @@
   "dependencies": {
     "@farcaster/core": "0.21.0",
     "neverthrow": "6.2.2"
-  }
+  },
+  "license": "MIT"
 }
