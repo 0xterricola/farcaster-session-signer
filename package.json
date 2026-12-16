@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node --test tests/session-key.test.mjs",
     "test:browser": "node --test tests/browser.test.mjs",
-    "test:protocol": "node --test tests/s3-protocol.mjs"
+    "test:protocol": "node --test tests/s3-protocol.mjs",
+    "test:authorization": "node --test tests/s4-authorization.mjs"
   },
   "devDependencies": {
     "playwright": "1.66.0",
